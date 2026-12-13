@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a17"/>
+      <stop offset="50%" stop-color="#101633"/>
+      <stop offset="100%" stop-color="#1d1035"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="300" y1="220" x2="900" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f5d4"/>
+      <stop offset="50%" stop-color="#ff2e7e"/>
+      <stop offset="100%" stop-color="#ffb703"/>
+    </linearGradient>
+    <linearGradient id="bladeGrad" x1="160" y1="500" x2="1040" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f5d4" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#00f5d4"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <circle cx="220" cy="140" r="180" fill="#ff2e7e" opacity="0.12"/>
+  <circle cx="980" cy="480" r="220" fill="#00f5d4" opacity="0.1"/>
+  <rect x="140" y="95" width="920" height="440" rx="28" fill="#0e132b" fill-opacity="0.78" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <path d="M160 500 L1040 120" stroke="url(#bladeGrad)" stroke-width="8" stroke-linecap="round" opacity="0.75"/>
+  <text x="600" y="215" text-anchor="middle" fill="#ffb703" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="6">ARCADE EDITION</text>
+  <text x="600" y="305" text-anchor="middle" fill="url(#titleGrad)" font-family="system-ui, sans-serif" font-size="84" font-weight="900">FRUIT SLICE</text>
+  <text x="600" y="360" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="10">ULTIMATE EDITION</text>
+  <rect x="270" y="410" width="200" height="54" rx="27" fill="#ff2e7e"/>
+  <text x="370" y="444" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="700">CLASSIC</text>
+  <rect x="500" y="410" width="200" height="54" rx="27" fill="#00f5d4"/>
+  <text x="600" y="444" text-anchor="middle" fill="#05131f" font-family="system-ui, sans-serif" font-size="18" font-weight="700">TIME ATTACK</text>
+  <rect x="730" y="410" width="200" height="54" rx="27" fill="#10b981"/>
+  <text x="830" y="444" text-anchor="middle" fill="#042217" font-family="system-ui, sans-serif" font-size="18" font-weight="700">ZEN MODE</text>
+</svg>

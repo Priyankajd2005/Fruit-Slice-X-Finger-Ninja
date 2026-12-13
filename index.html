@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d1e" />
+  <meta name="description" content="Fruit Slice – Ultimate Edition: A high-octane, neon-arcade browser fruit slicing game with Classic, Time Attack, and Zen modes." />
+  <title>Fruit Slice – Ultimate Edition</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ambient Background Canvas for Menu Floating Fruits & Neon Particles -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Gameplay Canvas -->
+    <canvas id="game-canvas" aria-label="Fruit Slice Game Arena"></canvas>
+
+    <!-- Red / Flash Overlay for Bombs & Criticals -->
+    <div id="fx-flash" class="fx-flash" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         1. WELCOME SCREEN
+    ========================================================= -->
+    <section id="screen-welcome" class="screen screen--active" aria-label="Welcome Screen">
+      <div class="top-bar">
+        <div class="brand-pill">
+          <span class="pulse-dot"></span>
+          <span>ARCADE EDITION</span>
+        </div>
+        <div class="audio-controls-group">
+          <button type="button" class="icon-btn" data-action="toggle-sfx" aria-label="Toggle Sound Effects" title="Sound Effects">
+            <svg class="icon-sfx-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sfx-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="toggle-music" aria-label="Toggle Background Music" title="Background Music">
+            <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <svg class="icon-music-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+              <line x1="2" y1="2" x2="22" y2="22"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="welcome-center glass-panel hero-card">
+        <div class="hero-emblem" aria-hidden="true">
+          <img src="./assets/favicon.svg" alt="" width="76" height="76" />
+        </div>
+        <p class="hero-kicker">SWIPE • COMBO • DOMINATE</p>
+        <h1 class="hero-title">
+          FRUIT <span class="gradient-text">SLICE</span>
+          <span class="hero-subtitle">ULTIMATE EDITION</span>
+        </h1>
+        <p class="hero-desc">
+          Unleash razor-sharp combos across juicy arcade waves. Chain critical hits, dodge explosive bombs, and climb the neon scoreboard.
+        </p>
+
+        <div class="hero-actions">
+          <button id="btn-play-now" type="button" class="btn btn-primary btn-glow btn-lg">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <span>PLAY NOW</span>
+          </button>
+          <button id="btn-open-highscores" type="button" class="btn btn-secondary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <span>HIGH SCORES</span>
+          </button>
+        </div>
+
+        <div class="welcome-stats-strip">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Classic Best</span>
+            <strong id="welcome-best-classic" class="mini-stat-val">0</strong>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Time Attack</span>
+            <strong id="welcome-best-time" class="mini-stat-val">0</strong>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Zen Best</span>
+            <strong id="welcome-best-zen" class="mini-stat-val">0</strong>
+          </div>
+        </div>
+
+        <div class="controls-hint">
+          <span><strong>Desktop:</strong> Click &amp; drag mouse to slice</span>
+          <span class="dot-sep">•</span>
+          <span><strong>Mobile:</strong> Swipe finger across fruits</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. MODE SELECTION SCREEN
+    ========================================================= -->
+    <section id="screen-modes" class="screen" aria-label="Mode Selection Screen">
+      <div class="screen-header">
+        <button id="btn-modes-back" type="button" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Back</span>
+        </button>
+        <h2 class="screen-title">SELECT GAME MODE</h2>
+        <div class="audio-controls-group">
+          <button type="button" class="icon-btn" data-action="toggle-sfx" aria-label="Toggle Sound Effects">
+            <svg class="icon-sfx-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="icon-sfx-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="toggle-music" aria-label="Toggle Background Music">
+            <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            <svg class="icon-music-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Classic Mode -->
+        <article class="mode-card glass-panel mode-card--classic" data-mode="classic">
+          <div class="mode-badge mode-badge--pink">ORIGINAL ARCADE</div>
+          <div class="mode-icon">🍉</div>
+          <h3>Classic Mode</h3>
+          <p class="mode-desc">
+            Slice every fruit before it drops! You have 3 lives. One touch on an explosive bomb ends your run instantly.
+          </p>
+          <ul class="mode-rules">
+            <li><span>❤️</span> 3 Lives (missed fruits cost 1 life)</li>
+            <li><span>💣</span> Bombs cause instant Game Over</li>
+            <li><span>📈</span> Speed &amp; wave intensity scale up</li>
+          </ul>
+          <div class="mode-footer">
+            <div class="mode-best">
+              <span>BEST SCORE</span>
+              <strong id="mode-best-classic">0</strong>
+            </div>
+            <button type="button" class="btn btn-primary btn-glow start-mode-btn" data-mode="classic">
+              Start Classic
+            </button>
+          </div>
+        </article>
+
+        <!-- Time Attack Mode -->
+        <article class="mode-card glass-panel mode-card--time" data-mode="time">
+          <div class="mode-badge mode-badge--cyan">60s BLITZ</div>
+          <div class="mode-icon">⚡</div>
+          <h3>Time Attack</h3>
+          <p class="mode-desc">
+            Race against a 60-second clock! Chain massive multi-fruit combos to maximize your score. Bombs deduct 10 points.
+          </p>
+          <ul class="mode-rules">
+            <li><span>⏱️</span> 60-second high-speed countdown</li>
+            <li><span>💥</span> Bombs deduct -10 points</li>
+            <li><span>🔥</span> High combo waves &amp; criticals</li>
+          </ul>
+          <div class="mode-footer">
+            <div class="mode-best">
+              <span>BEST SCORE</span>
+              <strong id="mode-best-time">0</strong>
+            </div>
+            <button type="button" class="btn btn-cyan btn-glow start-mode-btn" data-mode="time">
+              Start Blitz
+            </button>
+          </div>
+        </article>
+
+        <!-- Zen Mode -->
+        <article class="mode-card glass-panel mode-card--zen" data-mode="zen">
+          <div class="mode-badge mode-badge--green">ENDLESS FLOW</div>
+          <div class="mode-icon">🌿</div>
+          <h3>Zen Mode</h3>
+          <p class="mode-desc">
+            Pure, relaxing endless slicing. No bombs, no lives, no pressure — just rhythmic fruit waves and satisfying combos.
+          </p>
+          <ul class="mode-rules">
+            <li><span>♾️</span> Endless relaxing gameplay</li>
+            <li><span>🕊️</span> Zero bombs &amp; zero lives lost</li>
+            <li><span>✨</span> End anytime from Pause to save score</li>
+          </ul>
+          <div class="mode-footer">
+            <div class="mode-best">
+              <span>BEST SCORE</span>
+              <strong id="mode-best-zen">0</strong>
+            </div>
+            <button type="button" class="btn btn-emerald btn-glow start-mode-btn" data-mode="zen">
+              Start Zen
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. GAMEPLAY SCREEN (HUD OVERLAY)
+    ========================================================= -->
+    <section id="screen-gameplay" class="screen screen--hud" aria-label="Gameplay HUD">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-score-box glass-pill">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score" class="hud-value">0</strong>
+          </div>
+          <div class="hud-best-box glass-pill">
+            <span class="hud-label">BEST</span>
+            <strong id="hud-best" class="hud-subvalue">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-mode-pill" class="hud-mode-pill glass-pill">CLASSIC</div>
+          <div id="hud-combo-badge" class="hud-combo-badge hidden">3x COMBO!</div>
+        </div>
+
+        <div class="hud-right">
+          <!-- Classic Lives -->
+          <div id="hud-lives" class="hud-lives glass-pill" aria-label="Lives Remaining">
+            <span class="life-x" data-life="1">✕</span>
+            <span class="life-x" data-life="2">✕</span>
+            <span class="life-x" data-life="3">✕</span>
+          </div>
+
+          <!-- Time Attack Countdown -->
+          <div id="hud-timer" class="hud-timer glass-pill hidden" aria-label="Time Remaining">
+            <span class="hud-label">TIME</span>
+            <strong id="hud-timer-val">60</strong>
+          </div>
+
+          <!-- Zen Endless Indicator -->
+          <div id="hud-zen-pill" class="hud-zen glass-pill hidden">
+            <span>♾️ ZEN</span>
+          </div>
+
+          <button type="button" class="icon-btn hud-icon-btn" data-action="toggle-sfx" aria-label="Toggle Sound Effects" title="Toggle SFX">
+            <svg class="icon-sfx-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="icon-sfx-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+
+          <button type="button" class="icon-btn hud-icon-btn" data-action="toggle-music" aria-label="Toggle Background Music" title="Toggle Music">
+            <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            <svg class="icon-music-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line></svg>
+          </button>
+
+          <button id="btn-pause" type="button" class="icon-btn hud-icon-btn" aria-label="Pause Game" title="Pause (Esc / P)">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </header>
+    </section>
+
+    <!-- =========================================================
+         4. PAUSE SCREEN
+    ========================================================= -->
+    <section id="screen-pause" class="screen screen--modal" aria-label="Pause Screen">
+      <div class="modal-card glass-panel">
+        <div class="modal-badge">PAUSED</div>
+        <h2 class="modal-title">GAME PAUSED</h2>
+        <p class="modal-sub">Catch your breath, blade master.</p>
+
+        <div class="pause-stats">
+          <div>
+            <span>Current Score</span>
+            <strong id="pause-score">0</strong>
+          </div>
+          <div>
+            <span>Fruits Sliced</span>
+            <strong id="pause-sliced">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-audio-row">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-sfx">
+            <span class="sfx-status-text">SFX: ON</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-music">
+            <span class="music-status-text">Music: ON</span>
+          </button>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-resume" type="button" class="btn btn-primary btn-glow">Resume Game</button>
+          <button id="btn-restart-pause" type="button" class="btn btn-secondary">Restart Run</button>
+          <button id="btn-zen-finish" type="button" class="btn btn-emerald hidden">Finish &amp; Save Score</button>
+          <button id="btn-quit-modes" type="button" class="btn btn-ghost">Change Mode</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. GAME OVER SCREEN
+    ========================================================= -->
+    <section id="screen-gameover" class="screen screen--modal" aria-label="Game Over Screen">
+      <div class="modal-card glass-panel gameover-card">
+        <div id="gameover-badge" class="modal-badge modal-badge--danger">GAME OVER</div>
+        <div id="new-record-banner" class="new-record-banner hidden">★ NEW HIGH SCORE! ★</div>
+        <h2 id="gameover-title" class="modal-title">RUN COMPLETE</h2>
+        <p id="gameover-reason" class="modal-sub">You sliced like a legend.</p>
+
+        <div class="gameover-score-hero">
+          <span>FINAL SCORE</span>
+          <strong id="gameover-score">0</strong>
+        </div>
+
+        <div class="gameover-stats-grid">
+          <div class="stat-tile">
+            <span>Best Score</span>
+            <strong id="gameover-best">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span>Fruits Sliced</span>
+            <strong id="gameover-sliced">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span>Best Combo</span>
+            <strong id="gameover-combo">0x</strong>
+          </div>
+          <div class="stat-tile">
+            <span>Critical Hits</span>
+            <strong id="gameover-crits">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-play-again" type="button" class="btn btn-primary btn-glow">Play Again</button>
+          <button id="btn-gameover-modes" type="button" class="btn btn-secondary">Change Mode</button>
+          <button id="btn-gameover-scores" type="button" class="btn btn-ghost">View High Scores</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. HIGH SCORE SCREEN
+    ========================================================= -->
+    <section id="screen-highscores" class="screen" aria-label="High Score Screen">
+      <div class="screen-header">
+        <button id="btn-scores-back" type="button" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Back</span>
+        </button>
+        <h2 class="screen-title">HALL OF BLADES</h2>
+        <button id="btn-reset-scores" type="button" class="btn btn-danger-ghost btn-sm">Reset Records</button>
+      </div>
+
+      <div class="highscores-container glass-panel">
+        <div class="hs-tabs" role="tablist">
+          <button type="button" class="hs-tab hs-tab--active" data-hs-tab="classic" role="tab" aria-selected="true">Classic</button>
+          <button type="button" class="hs-tab" data-hs-tab="time" role="tab" aria-selected="false">Time Attack</button>
+          <button type="button" class="hs-tab" data-hs-tab="zen" role="tab" aria-selected="false">Zen Mode</button>
+        </div>
+
+        <div class="hs-summary-row">
+          <div class="hs-summary-card">
+            <span>All-Time Best</span>
+            <strong id="hs-best-score">0</strong>
+          </div>
+          <div class="hs-summary-card">
+            <span>Total Games</span>
+            <strong id="hs-games-played">0</strong>
+          </div>
+          <div class="hs-summary-card">
+            <span>Highest Combo</span>
+            <strong id="hs-best-combo">0x</strong>
+          </div>
+          <div class="hs-summary-card">
+            <span>Total Sliced</span>
+            <strong id="hs-total-sliced">0</strong>
+          </div>
+        </div>
+
+        <div class="hs-table-wrap">
+          <table class="hs-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Score</th>
+                <th>Sliced</th>
+                <th>Best Combo</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="hs-table-body">
+              <tr><td colspan="5" class="hs-empty">No runs recorded yet. Grab a blade and play!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
